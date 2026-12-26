@@ -45,6 +45,7 @@ const hpAt = s => 10 * 1.24 ** (Math.min(s, 20) - 1) * 1.285 ** Math.max(0, s - 
 // ---------- beasts ----------
 const BEASTS = {
   tortoise: { cost: 0 }, snail: { cost: 40, coin: .4, night: .5 }, crab: { cost: 90, fast: .2 }, ladybug: { cost: 160, crit: .12 }, armadillo: { cost: 260, hp: .8, thorn: 1 }, dragon: { cost: 450, might: .5, feed: 1 },
+  axolotl: { star: 1, coin: .25, fast: .1, hp: .3 }, // sold in the shop of the app only: a good all-rounder, never the strongest
 };
 
 // ---------- upgrades ---------- bought with coins, gone on a new journey

@@ -17,20 +17,21 @@ function load(n) { return asked[n] ||= new Promise(done => { let k = 0; const go
 const landSheets = (k, bugs) => ['v-' + k, ...bugs.map(b => 'b-' + b)], beastSheets = (k, turn) => [(turn ? 'mt-' : 'm-') + k, 'f-' + k], turretSheet = id => AIMS.includes(id) || SPINS[id] ? 'h-' + id : dau(id);
 
 // ---------- the store of ready pictures ---------- each one carries its own origin (ax, ay) and its scale s, in dots
-const store = new Map(), ROOM = 13e6, near = new Map(); let S = 2, used = 0, cuts = 0;
+const store = new Map(), ROOM = 13e6, near = new Map(); const BUG = .86, NIGHT = 'rgba(28,24,84,.42)'; let S = 2, used = 0, cuts = 0;
 const paper = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; return [c, g]; };
 const none = paper(1, 1)[0]; none.ax = none.ay = 0; none.s = 1; none.none = true;
 const FIX = typeof OffscreenCanvas === 'function' && !!OffscreenCanvas.prototype.transferToImageBitmap, still = c => { if (!FIX) return c; const o = new OffscreenCanvas(c.width, c.height); o.getContext('2d').drawImage(c, 0, 0); return Object.assign(o.transferToImageBitmap(), { ax: c.ax, ay: c.ay, s: c.s }); }; // a still picture stays on the graphics card, a canvas is copied there again and again
+const big = (w, h, flat, draw) => { const o = FIX ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h }), q = o.getContext('2d', { alpha: !flat }); q.imageSmoothingQuality = 'high'; draw(q); return FIX ? o.transferToImageBitmap() : o; }; // a large picture painted once, flat = nothing shines through
 function keep(id, c) { c = still(c); store.set(id, c); used += c.width * c.height; for (const [k, o] of store) { if (used <= ROOM || o === c) break; store.delete(k); used -= o.width * o.height; } return c; }
 const find = id => { const c = store.get(id); if (c) { store.delete(id); store.set(id, c); } return c; };
-function get(n, k) {
-  const id = n + '|' + k, old = find(id); if (old) return old; const i = sheets[n]; if (!i) { load(n); return none; } cuts++; const [a, b, w, h, u, v, s] = ATLAS[n][k], z = Math.min(S, s) / s, [c, g] = paper(w * z, h * z); g.drawImage(i, a, b, w, h, 0, 0, w * z, h * z); c.ax = -u * z; c.ay = -v * z; c.s = s * z; return keep(id, c);
+function get(n, k, zoom = 1, dusk = false) { // cut at the very size it is shown in: a phone fills those far quicker than stretched ones
+  const id = n + '|' + k + (zoom === 1 ? '' : '|' + zoom) + (dusk ? 'n' : ''), old = find(id); if (old) return old; const i = sheets[n]; if (!i) { load(n); return none; } cuts++; const [a, b, w, h, u, v, s] = ATLAS[n][k], z = Math.min(S * zoom * (n[1] === '-' && n[0] === 'b' ? BUG : 1), s) / s, [c, g] = paper(w * z, h * z); g.drawImage(i, a, b, w, h, 0, 0, w * z, h * z); if (dusk) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = NIGHT; g.fillRect(0, 0, c.width, c.height); } c.ax = -u * z; c.ay = -v * z; c.s = s * z; return keep(id, c);
 }
 function white(n, k) { // the flash of a bug that was hit
   const id = 'w|' + n + '|' + k, old = find(id); if (old) return old; const o = get(n, k); if (o.none) return o; cuts++; const [c, g] = paper(o.width, o.height); g.drawImage(o, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,255,255,.82)'; g.fillRect(0, 0, c.width, c.height); c.ax = o.ax; c.ay = o.ay; c.s = o.s; return keep(id, c);
 }
 function fresh() { store.clear(); near.clear(); used = 0; } // the phone may throw the pictures away while the game sleeps
-function scale(s) { s = Math.min(3, Math.max(.75, Math.ceil(s * 4) / 4)); if (s !== S) { S = s; fresh(); } }
+function scale(s) { s = Math.min(3, Math.max(.75, s)); if (Math.abs(s - S) > .002) { S = s; fresh(); } }
 // a crowd that walks in would cut dozens of pictures in one frame: after three, a bug or a turret borrows the last one of its own kind
 function soft(id, who, cut) { const old = find(id); if (old) { near.set(who, old); return old; } const q = near.get(who); if (cuts >= 3 && q) return q; const c = cut(); if (!c.none) near.set(who, c); return c; }
 
@@ -54,5 +55,5 @@ function url(kind, k, m = 0) {
   const R = kind === 'icon' ? 36 : kind === 'beast' ? 232 : 74, z = kind === 'icon' ? 3.2 : kind === 'beast' ? 1 : 2.4, [c, g] = paper(R * z, R * z); g.setTransform(z, 0, 0, z, c.width / 2, c.height / 2);
   if (kind === 'icon') stamp(g, 'icon', k, 0, 0, 1); else if (kind === 'beast') { const [, , , h, , v, s] = ATLAS.thu[k], q = Math.min(1, 230 * s / h); stamp(g, 'thu', k, 0, -(v + h / 2) / s * q, q); } else { if (kind === 'turret') stamp(g, 'chung', 'stand' + Math.min(m, 4), 0, 7, 1.12); stamp(g, dau(k), k, 0, 7, 1.12); } const u = c.toDataURL(); urls.set(id, u); return u;
 }
-return { tick() { cuts = 0; }, fresh, INK, HEADS, dau, get S() { return S; }, get used() { return used; }, load, sheets, landSheets, beastSheets, turretSheet, onload: f => hooks.push(f), scale, get, white, head, foe, face, part, legsOf, url, none, keep, find, paper, stand: m => get('chung', 'stand' + Math.min(m, 4)), slot: (k, turn) => get('o', (turn ? 'ot' : 'o') + k), shot: k => get('chung', ATLAS.chung[k] ? k : 'pebble'), icon: k => get('icon', k), shell: (k, turn) => get((turn ? 'mt-' : 'm-') + k, 'mai'), ground: k => get('v-' + k, 'nen'), decor: (k, i) => get('v-' + k, 'd' + i % 6), draw: { P, circle, box, star, ink } };
+return { tick() { cuts = 0; }, fresh, INK, HEADS, dau, get S() { return S; }, get used() { return used; }, load, sheets, landSheets, beastSheets, turretSheet, onload: f => hooks.push(f), scale, get, white, head, foe, face, part, legsOf, url, none, keep, find, paper, stand: m => get('chung', 'stand' + Math.min(m, 4)), slot: (k, turn) => get('o', (turn ? 'ot' : 'o') + k), shot: k => get('chung', ATLAS.chung[k] ? k : 'pebble'), icon: k => get('icon', k), shell: (k, turn) => get((turn ? 'mt-' : 'm-') + k, 'mai'), ground: k => get('v-' + k, 'nen'), decor: (k, i, z, dusk) => get('v-' + k, 'd' + i % 6, z, dusk), big, NIGHT, BUG, draw: { P, circle, box, star, ink } };
 })();
