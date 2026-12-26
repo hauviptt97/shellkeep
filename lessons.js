@@ -7,7 +7,7 @@ TOUR = (() => { // on a wide screen the field lies on its side (V.turn), so the 
   return Tour({ T, mem: save.tour, keep: persist, busy: () => mode !== 'play' || dead || !$('#load').hidden || !!held && !TOUR.on, tap: () => { wake(); sfx.tap(); }, hand: () => icon('hand'), lessons: {
     ride: { here: clear, gone: () => !!save.tips.buy && g.top > 2, steps: [
       { k: 'u_hi', at: beastBox, wait: .8 },
-      { k: 'u_join', at: both, set: () => { had = g.count.merge; }, can: () => !g.count.merge && !!pair(), drag: () => { const p = pair() || [0, 0]; return [spot(p[1]), spot(p[0])]; }, done: () => g.count.merge > had },
+      { k: () => matchMedia('(pointer: coarse)').matches ? 'u_join' : 'u_joinpc', at: both, set: () => { had = g.count.merge; }, can: () => !g.count.merge && !!pair(), drag: () => { const p = pair() || [0, 0]; return [spot(p[1]), spot(p[0])]; }, done: () => g.count.merge > had },
       { k: 'u_buy', at: '#buy', here: () => clear() && (bought() > 0 || g.coins >= SIM.price(g)), wait: .7, set: () => { had = bought(); }, can: () => !bought() && SIM.spare(g) >= 0, done: () => bought() > had },
       { k: 'u_stage', at: '#land, #pips', wait: 1.2 },
       { k: 'u_up', at: '#tabs [data-tab=up]', done: () => tab === 'up' }] },
