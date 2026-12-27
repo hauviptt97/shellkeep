@@ -57,7 +57,7 @@ const TREE = { root: { cost: 2, grow: 1.6, max: 60 }, dew: { cost: 2, grow: 1.7,
 const NEW = 30; // the first stage that allows a new journey
 const leaves = s => s < NEW ? 0 : Math.floor(6 * 1.05 ** (s - NEW));
 
-const blank = () => ({ coins: 25, gems: 0, leaves: 0, stage: 1, top: 1, ever: 1, best: 1, seen: 1, known: { 1: 1 }, next: 1, slots: SLOTS.map((s, i) => i < 2 ? 1 : 0), bought: {}, up: {}, tree: {}, beast: 'tortoise', own: ['tortoise'], auto: false, trips: 0, felled: {}, rate: 0, count: { kill: 0, boss: 0, merge: 0, buy: 0, feed: 0 } });
+const blank = () => ({ coins: 25, gems: 0, leaves: 0, stage: 1, top: 1, ever: 1, best: 1, seen: 1, known: { 1: 1 }, next: 1, slots: SLOTS.map((s, i) => i < 2 ? 1 : 0), bought: {}, up: {}, tree: {}, beast: 'tortoise', own: ['tortoise'], auto: false, trips: 0, felled: {}, rate: 0, count: { kill: 0, boss: 0, merge: 0, buy: 0, feed: 0, stage: 0 } });
 
 function create(g, seed = 1) { const st = { g, seed: seed >>> 0 || 1, t: 0, foes: [], shots: [], pools: [], winds: [], queue: [], ev: [], cd: SLOTS.map(() => .3), jam: SLOTS.map(() => 0), aim: SLOTS.map(() => -Math.PI / 2), stompCd: 0, down: 0, hold: 0, id: 1, act: 0, boost: 0, fury: 0, far: FAR, walk: 0, earned: 0, clock: 0 }; derive(st); st.hp = st.max; begin(st); return st; }
 const rnd = st => { let x = st.seed; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; st.seed = x >>> 0; return st.seed / 4294967296; };
