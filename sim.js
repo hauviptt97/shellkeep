@@ -216,3 +216,9 @@ const nightCap = g => 4 + (g.tree.night || 0) * 2, night = (g, hours) => Math.fl
 return { TAU, SHELL, FAR, LAND, HEAD, SLOTS, FREE, T, TOP, BUG, BOSS, LANDS, BEASTS, UP, TREE, NEW, blank, create, step, derive, upCost, treeCost, upgrade, plant, open, opensAt, spare, sells, offer, level, family, make, price, put, buy, move, twin, feed, stomp, force, power, kind, metal, landOf, roundOf, hpAt, coinAt, leaves, journey, night, nightCap, rise, ready: push2, begin, spawn, jam, hurt, helper, cur };
 })();
 if (typeof module !== 'undefined') module.exports = SIM;
+// Browsers from before 2022 (Chrome 98, iOS 15 and older) lack these two: the game would not open there, or would draw without its panels.
+if (!Object.hasOwn) Object.hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+if (typeof window !== 'undefined') for (const C of [window.Path2D, window.CanvasRenderingContext2D, window.OffscreenCanvasRenderingContext2D]) if (C && !C.prototype.roundRect) C.prototype.roundRect = function (x, y, w, h, r = 0) {
+  if (w < 0) { x += w; w = -w; } if (h < 0) { y += h; h = -h; } r = Math.min(r, w / 2, h / 2);
+  this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); this.moveTo(x, y);
+};
